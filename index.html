@@ -4,7 +4,7 @@
 <section class="timelineDock"><div class="timelineTop"><b>年間時間進行</b><span id="timelineAge">0歳・第1 / 2回</span></div><div class="timelineTrack yearTrack"><div class="timelineFill" id="timelineFill"></div><div class="yearTicks" id="yearTicks"></div></div><div class="timelineBottom"><span>年初</span><span id="yearProgressText">今年のイベント 1 / 2</span><span>年末</span></div></section>
 <section class="card statusDock"><div class="statusHead"><div class="row"><span class="pill" id="stage">未開始</span><span class="pill" id="age">年齢 --</span><span class="pill" id="rank">階級 --</span></div><div class="sub" id="bio">「新しい人生」を押して、忍としての人生を開始。</div></div><div class="stats compactStats" id="stats"></div><div class="row extraInfo"><div><b>出生情報</b><div id="birthTags" class="row"></div></div><div><b>忍術習得</b><div id="jutsuList" class="row"><span class="notice">まだ習得していない</span></div></div></div></section>
 <section id="teamPanel" class="card hidden" style="margin-top:12px"><div class="bar"><h2>フォーマンセル</h2><span class="pill" id="teamCohesion">連携 --</span></div><div id="teamMembers" class="teamGrid"></div></section><div class="grid"><section class="card"><h2>現在のイベント</h2><h3 id="eventTitle">人生はまだ始まっていない</h3><p id="eventText" class="tagline">新しい人生を開始すると、出生からイベントが進みます。</p><div id="choices"></div><div class="notice" id="eventHint"></div></section>
-<section class="card wide"><div class="bar"><h2>人生記録</h2><div class="progress"><span id="progressBar"></span></div></div><div id="log" class="log"><div class="notice">人生イベントがここに記録されます。</div></div></section></div></div></main><section id="battleScreen" class="hidden"><div class="top"><div><div class="brand">忍の人生 — 戦闘</div><div class="sub" id="battleMission"></div></div></div><section class="battlePanel"><h2 id="playerBattleName">自分</h2><div class="sub">体力 <b id="playerHpText"></b></div><div class="battleMeter"><i id="playerHpBar"></i></div><div class="sub">チャクラ <b id="playerChakraText"></b></div><div class="battleMeter chakra"><i id="playerChakraBar"></i></div></section><section class="battlePanel"><h2>敵の情報</h2><div id="enemyIdentity"></div><div>体力 <b id="enemyHpText"></b> <b id="enemyPercent"></b></div><div class="battleMeter enemy"><i id="enemyHpBar"></i></div><div class="battleTab"><b>使用可能属性・五大性質変化</b><div id="enemyNatures"></div><div class="notice" id="natureNote"></div></div></section><section class="battlePanel"><h2>味方の状況</h2><div id="allyBattleStatus"></div></section><section class="battlePanel"><h2 id="battleActionTitle">行動を選択</h2><div id="battleActionChoices"></div><div class="notice" id="battleHint"></div></section><section class="battlePanel"><h3>戦闘記録</h3><div id="battleLog"></div></section></section><script>
+<section class="card wide"><div class="bar"><h2>人生記録</h2><div class="progress"><span id="progressBar"></span></div></div><div id="log" class="log"><div class="notice">人生イベントがここに記録されます。</div></div></section></div></div></main><section id="battleScreen" class="hidden"><div class="top"><div><div class="brand">忍の人生 — 戦闘</div><div class="sub" id="battleMission"></div></div></div><section class="battlePanel"><h2 id="playerBattleName">自分</h2><div class="sub">体力 <b id="playerHpText"></b></div><div class="battleMeter"><i id="playerHpBar"></i></div><div class="sub">チャクラ <b id="playerChakraText"></b></div><div class="battleMeter chakra"><i id="playerChakraBar"></i></div></section><section class="battlePanel"><h2>敵の情報</h2><div id="enemyIdentity"></div><div class="battleTab"><b>使用可能属性・五大性質変化</b><div id="enemyNatures"></div><div class="notice" id="natureNote"></div></div></section><section class="battlePanel"><h2>味方の状況</h2><div id="allyBattleStatus"></div></section><section class="battlePanel"><h2 id="battleActionTitle">行動を選択</h2><div id="battleActionChoices"></div><div class="notice" id="battleHint"></div></section><section class="battlePanel"><h3>戦闘記録</h3><div id="battleLog"></div></section></section><script>
 const names=['火','風','雷','土','水'];function rollAffinities(clan){const x=Math.random()*100;let count;if(clan==='猿飛一族'){count=x<20?1:x<70?2:x<90?3:x<98?4:5;}else{count=x<40?1:x<70?2:x<90?3:x<98?4:5;}const fixed=(clan==='うちは一族'||clan==='猿飛一族')?['火']:[];const remaining=names.filter(n=>!fixed.includes(n)).sort(()=>Math.random()-.5);return [...fixed,...remaining.slice(0,count-fixed.length)]}const seals=[['火'],['風'],['雷'],['土'],['水'],['火','風'],['火','雷'],['火','土'],['火','水'],['風','雷'],['風','土'],['風','水'],['雷','土'],['雷','水'],['土','水'],names];
 let p=null, eventQueue=[], current=null, logs=[], autoEnabled=false, speedIndex=0, autoTimer=null, pendingClan='', pendingSurname='', playerName='', resultSaved=false;const speeds=[1,2,4,8];const $=id=>document.getElementById(id);function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}function pick(a){return a[Math.floor(Math.random()*a.length)]}function stage(age){if(age<6)return'幼少期';if(age<12)return'アカデミー';if(age<16)return'下忍';if(age<21)return'中忍試験期';if(age<31)return'上忍試験期';return'火影推薦期'}function rank(){return p.rank}function statCard(k,v){return `<div class="stat"><label>${k}</label><b>${v}</b><div class="meter"><i style="width:${Math.min(100,v)}%"></i></div></div>`}
 function newLife(){resultSaved=false;p={age:0,month:0,rank:'未所属',stats:{チャクラ:rnd(20,50),知力:rnd(1,10),精神:20,人間関係:rnd(40,50),健康:rnd(70,90),財産:rnd(10,80),忍術:rnd(1,20),体術:rnd(1,20)},country:'火の国・木ノ葉隠れ',affinities:rollAffinities(pendingClan),clan:pendingClan, surname:pendingSurname, name:playerName,sealed:null,hiddenFive:false,mutant:Math.random()<.035,good:0,malice:0,missionSuccess:0,missionCount:0,learned:[],clanFirstChoice:null,clanFollowupDone:false,team:null,life:true,eventsThisYear:1,eventsPerYear:rnd(2,3)};
@@ -19,15 +19,117 @@ const teammateNames=["ミナト","レイ","カズキ","ユナ","シオリ","タ�
 function startMission(type){p.missionCount++;const chance=type==='捜索任務'?.30:type==='護衛任務'?.80:0;const battle=Math.random()<chance;log(type+'を受注。戦闘判定：'+(battle?'戦闘発生':'戦闘なし'));if(battle){startBattle(type);return;}finishMission(type,true,type+'を完了した。敵との遭遇はなかった。');}let battle=null;
 function bp(v,m){return Math.max(0,Math.min(100,Math.round(v/Math.max(1,m)*100)));}
 function blog(t){battle.logs.unshift('<div class=\'entry\'>'+t+'</div>');}
-function startBattle(type){let mh=rnd(55,85),e=pick(names);battle={mission:type,player:{hp:p.stats.健康*2,max:p.stats.健康*2,c:p.stats.チャクラ*2,mc:p.stats.チャクラ*2},enemy:{name:pick(['敵忍者','追跡忍','傭兵忍','抜け忍']),village:pick(['砂隠れ','霧隠れ','岩隠れ','雲隠れ','音隠れ','木ノ葉隠れ']),hp:mh,max:mh,attrs:[e],seen:[],weak:0},allies:(p.team?.members||[]).map(m=>({name:m.name,hp:65,max:65,c:45,mc:45,med:m.learned?.includes('医療忍術')})),logs:[],menu:0,guard:false};if(Math.random()<.5)battle.enemy.attrs.push(pick(names.filter(n=>n!==e)));$('gameScreen').classList.add('hidden');$('battleScreen').classList.remove('hidden');blog(battle.enemy.village+'所属の'+battle.enemy.name+'が現れた。');drawBattle();}
+function startBattle(type){
+ const party=!!p.team;
+ const count=party?rnd(2,5):rnd(1,3);
+ const namedEligible=['中忍','上忍','特別上忍'].includes(p.rank);
+ const namedPool=['桃地再不斬','白','干柿鬼鮫','デイダラ','サソリ','飛段','角都','大蛇丸'];
+ const makeEnemy=()=>{
+  const named=namedEligible&&Math.random()<.10;
+  const base=named?rnd(165,220):rnd(55,85);
+  const first=pick(names),attrs=[first];
+  if(Math.random()<.5)attrs.push(pick(names.filter(n=>n!==first)));
+  return {name:named?pick(namedPool):pick(['敵忍者','追跡忍','傭兵忍','抜け忍']),named,nameRevealed:named,village:pick(['砂隠れ','霧隠れ','岩隠れ','雲隠れ','音隠れ','木ノ葉隠れ']),villageRevealed:Math.random()<.30,hp:base,max:base,attrs,seen:[],hpRevealed:false,weak:0,damage:named?rnd(18,25):rnd(6,11)};
+ };
+ const allies=(p.team?.members||[]).map(m=>({name:m.name,hp:65,max:65,c:45,mc:45,med:m.learned?.includes('医療忍術'),damage:6}));
+ if(p.team?.jonin)allies.push({name:p.team.jonin.name+'（教官）',hp:110,max:110,c:80,mc:80,med:false,damage:Math.max(10,Math.round(p.team.jonin.support/5))});
+ battle={mission:type,player:{name:p.name,hp:p.stats.健康*2,max:p.stats.健康*2,c:p.stats.チャクラ*2,mc:p.stats.チャクラ*2},enemies:Array.from({length:count},makeEnemy),allies,logs:[],menu:0,guard:false,turn:0};
+ $('gameScreen').classList.add('hidden');$('battleScreen').classList.remove('hidden');
+ blog('敵忍者'+count+'名が現れた。'+(party?'担当教官を含む班で迎え撃つ。':'単独で敵に対峙する。'));
+ drawBattle();
+}
 function finishMission(type,ok,msg){if(ok)p.missionSuccess++;log(type+'：'+(ok?'任務成功':'任務失敗')+'。'+msg);current={title:p.age+'歳・'+type+'結果',desc:msg,options:[['確認する','','結果を確認して人生に戻る。']],hint:ok?'任務成功':'任務失敗',kind:'missionResult'};$('battleScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');renderEvent();}
-function drawBattle(){if(!battle)return;let b=battle;$('battleMission').textContent=b.mission;$('playerBattleName').textContent=p.name;$('playerHpText').textContent=Math.max(0,b.player.hp)+' / '+b.player.max;$('playerHpBar').style.width=bp(b.player.hp,b.player.max)+'%';$('playerChakraText').textContent=b.player.c+' / '+b.player.mc;$('playerChakraBar').style.width=bp(b.player.c,b.player.mc)+'%';$('enemyIdentity').textContent=b.enemy.village+'所属・'+b.enemy.name;$('enemyHpText').textContent=Math.max(0,b.enemy.hp)+' / '+b.enemy.max;$('enemyPercent').textContent=bp(b.enemy.hp,b.enemy.max)+'%';$('enemyHpBar').style.width=bp(b.enemy.hp,b.enemy.max)+'%';$('enemyNatures').innerHTML=names.map(n=>'<span class=\'natureTag '+(b.enemy.seen.includes(n)?'':'unknown')+'\'>'+(b.enemy.seen.includes(n)?n+'遁':'？？？')+'</span>').join('');$('natureNote').textContent=b.enemy.seen.length?'敵が使用した属性が判明している。':'敵が忍術を使うと属性が判明する。';$('allyBattleStatus').innerHTML=b.allies.map(a=>'<div class=\'allyRow\'><b>'+a.name+'</b> '+(a.med?'医療忍術':'')+'<div>体力 '+a.hp+'/'+a.max+'（'+bp(a.hp,a.max)+'%）</div></div>').join('')||'同行する味方はいない';$('battleLog').innerHTML=b.logs.join('');let opts=['① 正面から攻撃','② 忍術','③ チャクラを溜める','④ 忍具を使う','⑤ 話しかける','⑥ 戦闘から離脱する'];let h=b.menu===0?opts.map((x,i)=>'<button class=\'choice\' onclick=\'battleAct('+i+')\'>'+x+'</button>').join(''):'<button class=\'choice\' onclick=\'battleBack()\'>← 戻る</button>';if(b.menu===1)h+=p.learned.map((j,i)=>'<button class=\'choice\' onclick=\'battleJutsu('+i+')\'>'+j+'（チャクラ '+jcost(j)+'）</button>').join('')||'使用可能な忍術がない';$('battleActionTitle').textContent=b.menu===0?'行動を選択':'使用する忍術';$('battleActionChoices').innerHTML=h;$('battleHint').textContent='行動を選択してください。';}
+function firstEnemy(){return battle?.enemies.find(e=>e.hp>0);}
+function drawBattle(){
+ if(!battle)return;let b=battle;
+ $('battleMission').textContent=b.mission+'／'+b.turn+'ターン目';
+ $('playerBattleName').textContent=p.name;
+ $('playerHpText').textContent=Math.max(0,b.player.hp)+' / '+b.player.max;
+ $('playerHpBar').style.width=bp(b.player.hp,b.player.max)+'%';
+ $('playerChakraText').textContent=b.player.c+' / '+b.player.mc;
+ $('playerChakraBar').style.width=bp(b.player.c,b.player.mc)+'%';
+ $('enemyIdentity').innerHTML=b.enemies.map((e,i)=>{
+  const name=e.nameRevealed?e.name:'正体不明の忍';
+  const faction=e.villageRevealed?e.village+'所属':'所属勢力：？？？';
+  const hp=e.hpRevealed?'体力 '+Math.max(0,e.hp)+' / '+e.max+'（'+bp(e.hp,e.max)+'%）':'体力 ？？？（'+bp(e.hp,e.max)+'%）';
+  const attrs=names.map(n=>'<span class="natureTag '+(e.seen.includes(n)?'':'unknown')+'">'+(e.seen.includes(n)?n+'遁':'？？？')+'</span>').join('');
+  return '<div class="battleTab"><b>敵 '+(i+1)+'：'+name+'</b><div>'+faction+'</div><div>'+hp+'</div><div class="battleMeter enemy"><i style="width:'+bp(e.hp,e.max)+'%"></i></div><div class="sub">使用属性</div>'+attrs+(e.hp<=0?'<div class="notice">撃破</div>':'')+'</div>';
+ }).join('');
+ $('enemyHpText').textContent='';$('enemyPercent').textContent='';$('enemyHpBar').style.width='0%';
+ $('natureNote').textContent=b.turn<5?'5ターン目以降、敵の情報が毎ターン1つずつ判明する。':'長期戦により敵の情報が少しずつ明らかになっている。';
+ $('allyBattleStatus').innerHTML=b.allies.map(a=>'<div class="allyRow"><b>'+a.name+'</b> '+(a.med?'医療忍術':'')+'<div>体力 '+Math.max(0,a.hp)+'/'+a.max+'（'+bp(a.hp,a.max)+'%）</div></div>').join('')||'同行する味方はいない';
+ $('battleLog').innerHTML=b.logs.join('');
+ let opts=['① 正面から攻撃','② 忍術','③ チャクラを溜める','④ 忍具を使う','⑤ 話しかける','⑥ 戦闘から離脱する'];
+ let h=b.menu===0?opts.map((x,i)=>'<button class="choice" onclick="battleAct('+i+')">'+x+'</button>').join(''):'<button class="choice" onclick="battleBack()">← 戻る</button>';
+ if(b.menu===1)h+=p.learned.map((j,i)=>'<button class="choice" onclick="battleJutsu('+i+')">'+j+'（チャクラ '+jcost(j)+'）</button>').join('')||'使用可能な忍術がない';
+ $('battleActionTitle').textContent=b.menu===0?'行動を選択':'使用する忍術';
+ $('battleActionChoices').innerHTML=h;$('battleHint').textContent='行動を選択してください。';
+}
 function jcost(j){return /遁|牙通牙/.test(j)?10:7;}function battleBack(){battle.menu=0;drawBattle();}
-function battleAct(i){let b=battle;if(i===1){b.menu=1;drawBattle();return;}if(i===0){if(b.player.c<3){blog('チャクラ不足');drawBattle();return;}b.player.c-=3;b.enemy.hp-=Math.max(5,p.stats.忍術*.45+p.stats.体術*.65+5);blog('正面から攻撃した。');}if(i===2){let old=b.player.c;b.player.c=Math.min(b.player.mc,b.player.c+15);b.guard=true;blog('チャクラを'+(b.player.c-old)+'回復。次の被ダメージ増加。');}if(i===3){if(p.stats.財産<1||b.player.c<2){blog('財産またはチャクラ不足');drawBattle();return;}p.stats.財産--;b.player.c-=2;b.enemy.hp-=12+p.stats.体術;blog('忍具でダメージ。財産1、チャクラ2を消費。');}if(i===4){let adv=b.enemy.attrs.some(e=>p.affinities.some(a=>beats(a,e)));if(Math.random()<(adv?.7:.35)){endBattle(true,'敵との交渉に成功し、戦闘を回避した。');return;}blog('説得失敗。敵の攻撃を受けた。');playerTurnEnd();return;}if(i===5){if(Math.random()<.8){let ok=Math.random()<(b.mission==='捜索任務'?.6:.3);endBattle(ok,ok?'離脱後に任務を達成した。':'離脱により任務失敗。');return;}blog('離脱失敗。敵の攻撃を受けた。');playerTurnEnd();return;}playerTurnEnd();}
-function battleJutsu(i){let b=battle,j=p.learned[i],c=jcost(j);if(b.player.c<c){blog('チャクラ不足');drawBattle();return;}b.player.c-=c;if(j.includes('医療')){b.player.hp=Math.min(b.player.max,b.player.hp+25);blog('医療忍術で体力回復。');}else if(j.includes('消壊蟲')){b.enemy.weak=2;blog('消壊蟲で敵の能力を低下。');}else{let d=Math.round(p.stats.忍術*.9+8)+(j.includes('通牙')?10:0);b.enemy.hp-=d;blog(j+'で敵に'+d+'ダメージ。');}b.menu=0;playerTurnEnd();}
+function battleAct(i){
+ let b=battle,target=firstEnemy();if(!target)return;
+ if(i===1){b.menu=1;drawBattle();return;}
+ if(i===0){if(b.player.c<3){blog('チャクラ不足');drawBattle();return;}b.player.c-=3;let d=Math.max(5,p.stats.忍術*.45+p.stats.体術*.65+5);target.hp-=d;blog('正面から攻撃し、敵に'+Math.round(d)+'ダメージ。');}
+ if(i===2){let old=b.player.c;b.player.c=Math.min(b.player.mc,b.player.c+15);b.guard=true;blog('チャクラを'+(b.player.c-old)+'回復。次の被ダメージ増加。');}
+ if(i===3){if(p.stats.財産<1||b.player.c<2){blog('財産またはチャクラ不足');drawBattle();return;}p.stats.財産--;b.player.c-=2;target.hp-=12+p.stats.体術;blog('忍具で敵にダメージ。財産1、チャクラ2を消費。');}
+ if(i===4){let adv=b.enemies.some(e=>e.hp>0&&e.attrs.some(x=>p.affinities.some(a=>beats(a,x))));if(Math.random()<(adv?.7:.35)){endBattle(true,'敵との交渉に成功し、戦闘を回避した。');return;}blog('説得失敗。敵の攻撃を受けた。');playerTurnEnd();return;}
+ if(i===5){if(Math.random()<.8){let ok=Math.random()<(b.mission==='捜索任務'?.6:.3);endBattle(ok,ok?'離脱後に任務を達成した。':'離脱により任務失敗。');return;}blog('離脱失敗。敵の攻撃を受けた。');playerTurnEnd();return;}
+ playerTurnEnd();
+}
+function battleJutsu(i){
+ let b=battle,j=p.learned[i],c=jcost(j),target=firstEnemy();if(b.player.c<c){blog('チャクラ不足');drawBattle();return;}b.player.c-=c;
+ if(j.includes('医療')){b.player.hp=Math.min(b.player.max,b.player.hp+25);blog('医療忍術で体力回復。');}
+ else if(j.includes('消壊蟲')){b.enemies.filter(e=>e.hp>0).forEach(e=>e.weak=2);blog('消壊蟲で敵全体の能力を低下。');}
+ else if(target){let d=Math.round(p.stats.忍術*.9+8)+(j.includes('通牙')?10:0);target.hp-=d;blog(j+'で敵に'+d+'ダメージ。');}
+ b.menu=0;playerTurnEnd();
+}
 function beats(a,b){let o=['火','風','雷','土','水'];return (o.indexOf(a)+1)%5===o.indexOf(b);}
-function playerTurnEnd(){let b=battle;if(b.enemy.hp<=0){endBattle(true,'敵を撃破し、任務成功。');return;}for(let a of b.allies){if(a.hp<=0)continue;let low=b.allies.filter(x=>x.hp>0).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];if(a.med&&low&&low.hp/low.max<.5){low.hp=Math.min(low.max,low.hp+24);a.c=Math.max(0,a.c-8);blog(a.name+'が医療忍術で'+low.name+'を回復。');continue;}if(a.c/a.mc>.3||a.hp/a.max<.2){if(a.c>=6){a.c-=6;b.enemy.hp-=10;blog(a.name+'が忍術攻撃。');}else{b.enemy.hp-=6;blog(a.name+'が体術攻撃。');}}else{b.enemy.hp-=6;blog(a.name+'が攻撃。');}}if(b.enemy.hp<=0){endBattle(true,'味方と連携して敵を撃破。');return;}enemyTurn();}
-function enemyTurn(){let b=battle;if(!b)return;let d;if(Math.random()<.45){let e=pick(b.enemy.attrs);if(!b.enemy.seen.includes(e))b.enemy.seen.push(e);d=rnd(9,15);blog('敵が'+e+'遁忍術を使用。属性判明！');}else{d=rnd(6,11);blog('敵が体術で攻撃。');}if(b.enemy.weak>0){d=Math.max(3,d-4);b.enemy.weak--;}if(b.guard){d=Math.round(d*1.5);b.guard=false;}let t=pick([b.player,...b.allies.filter(a=>a.hp>0)]);t.hp-=d;blog((t.name||p.name)+'が'+d+'ダメージ。');if(b.player.hp<=0){if(p.sealed&&!p.sealed.revealed){b.player.hp=Math.round(b.player.max*.5);endBattle(false,'封印生物の力で回復したが任務失敗。');}else{p.life=false;saveResult();battle=null;$('battleScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');current={title:'ゲームオーバー',desc:'体力が0になった。忍としての人生はここで終わった。',options:[]};log('戦闘不能。ゲームオーバー。');render();}return;}drawBattle();}
+function revealEnemyInfo(){
+ const b=battle;if(!b||b.turn<5)return;
+ const pool=[];
+ b.enemies.filter(e=>e.hp>0).forEach((e,i)=>{
+  if(!e.hpRevealed)pool.push({e,kind:'hp',i});
+  if(!e.villageRevealed)pool.push({e,kind:'village',i});
+  if(!e.nameRevealed)pool.push({e,kind:'name',i});
+  e.attrs.filter(x=>!e.seen.includes(x)).forEach(x=>pool.push({e,kind:'attr',value:x,i}));
+ });
+ if(!pool.length)return;
+ const x=pick(pool);
+ if(x.kind==='hp'){x.e.hpRevealed=true;blog('敵'+(x.i+1)+'の体力情報が判明した。');}
+ if(x.kind==='village'){x.e.villageRevealed=true;blog('敵'+(x.i+1)+'の所属勢力が判明した。');}
+ if(x.kind==='name'){x.e.nameRevealed=true;blog('敵'+(x.i+1)+'の名前が判明した。');}
+ if(x.kind==='attr'){x.e.seen.push(x.value);blog('敵'+(x.i+1)+'の使用属性「'+x.value+'」が判明した。');}
+}
+function playerTurnEnd(){
+ let b=battle;if(!b)return;
+ if(b.enemies.every(e=>e.hp<=0)){endBattle(true,'敵部隊を撃破し、任務成功。');return;}
+ for(let a of b.allies){
+  if(a.hp<=0)continue;
+  let low=[b.player,...b.allies].filter(x=>x.hp>0).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];
+  if(a.med&&low&&low.hp/low.max<.5){low.hp=Math.min(low.max,low.hp+24);a.c=Math.max(0,a.c-8);blog(a.name+'が医療忍術で'+(low.name||p.name)+'を回復。');continue;}
+  if(a.c/a.mc>.3||a.hp/a.max<.2){if(a.c>=6){a.c-=6;let e=firstEnemy();if(e){e.hp-=10;blog(a.name+'が忍術攻撃。');}}else{let e=firstEnemy();if(e){e.hp-=a.damage||6;blog(a.name+'が体術攻撃。');}}}
+  else{let e=firstEnemy();if(e){e.hp-=a.damage||6;blog(a.name+'が攻撃。');}}
+ }
+ if(b.enemies.every(e=>e.hp<=0)){endBattle(true,'味方と連携して敵部隊を撃破。');return;}
+ b.turn++;revealEnemyInfo();enemyTurn();
+}
+function enemyTurn(){
+ let b=battle;if(!b)return;
+ for(const e of b.enemies.filter(x=>x.hp>0)){
+  let d;if(Math.random()<.45){let attr=pick(e.attrs);d=e.named?rnd(22,30):rnd(9,15);blog((e.nameRevealed?e.name:'敵忍')+'が忍術を使用。');}
+  else{d=e.named?rnd(18,25):rnd(6,11);blog((e.nameRevealed?e.name:'敵忍')+'が体術で攻撃。');}
+  if(e.weak>0){d=Math.max(3,d-4);e.weak--;}
+  if(b.guard){d=Math.round(d*1.5);b.guard=false;}
+  const targets=[b.player,...b.allies.filter(a=>a.hp>0)];const t=pick(targets);t.hp-=d;blog((t.name||p.name)+'が'+d+'ダメージ。');
+  if(b.player.hp<=0)break;
+ }
+ if(b.player.hp<=0){
+  if(p.sealed&&!p.sealed.revealed){b.player.hp=Math.round(b.player.max*.5);endBattle(false,'封印生物の力で回復したが任務失敗。');}
+  else{p.life=false;saveResult();battle=null;$('battleScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');current={title:'ゲームオーバー',desc:'体力が0になった。忍としての人生はここで終わった。',options:[]};log('戦闘不能。ゲームオーバー。');render();}
+  return;
+ }
+ drawBattle();
+}
 function endBattle(ok,msg){let type=battle.mission;battle=null;finishMission(type,ok,msg);render();}
 function revealSeal(){p.sealed.revealed=true;log('チャクラが枯渇しかけた瞬間、身体の奥から未知の力が流れ込んだ。封印生物の存在が判明！'+(p.hiddenFive?'属性はまだ不明。':'属性：'+p.sealed.attrs.join('・')));}
 function applyEffects(str){str.split(';').forEach(x=>{let m=x.trim().match(/^([^ +]+)\s*([+-])\s*(\d+)$/);if(!m)return;let key=m[1],n=+m[3]*(m[2]==='+'?1:-1);if(key in p.stats)p.stats[key]=Math.max(0,Math.min(99,p.stats[key]+n));if(key==='善性')p.good=Math.max(0,p.good+n);if(key==='悪性度')p.malice=Math.max(0,p.malice+n);if(key==='任務成功'){p.missionSuccess+=n;}});}
