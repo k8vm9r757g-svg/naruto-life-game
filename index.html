@@ -21,7 +21,8 @@ function canLearnSpecial(j){if(j==='螺旋丸')return hasJutsu('真空大玉の�
 function jutsuChoicesForAffinity(){let opts=[];for(const el of p.affinities){for(const b of elementalJutsu[el])if(b[0]&&!hasJutsu(b[0]))opts.push(b[0]);}return opts;}
 function buildJutsuEvent(source='通常習得'){
  let opts=jutsuChoicesForAffinity();
- for(const el of p.affinities){for(const b of elementalJutsu[el]){for(const j of b.slice(0,2))if(j&&hasJutsu(j)&&jutsuEvolution(j)&&!hasJutsu(jutsuEvolution(j)))opts.push('極める：'+j);if(b[2]&&hasJutsu(b[1])&&hasJutsu(b[2]))opts.push('極める：'+b[2]);}}
+ for(const el of p.affinities){for(const branch of elementalJutsu[el]){for(const j of branch){if(j&&hasJutsu(j)&&(!jutsuEvolution(j)||hasJutsu(jutsuEvolution(j))))opts.push('極める：'+j);else if(j&&hasJutsu(j)&&jutsuEvolution(j)&&!hasJutsu(jutsuEvolution(j)))opts.push('極める：'+j);}}}
+ opts=[...new Set(opts)];
  for(const special of ['螺旋丸','千鳥','雷切'])if(canLearnSpecial(special)&&!hasJutsu(special)&&p.affinities.includes(special==='螺旋丸'?'風':'雷'))opts.push(special);
  if(!opts.length){makeEvent('忍術習得機会','現時点で新たに習得できる適性忍術がない。',[['基礎修行','忍術 +2','忍術の基礎を鍛える。']]);return;}
  current={title:'忍術習得イベント',desc:source+'：適性属性から習得する忍術を選ぶ。既習の術を極めることもできる。',options:opts.map(j=>[j,'忍術 +2',j.startsWith('極める：')?'既習忍術の鍛錬を進める。':j+'を習得する。']),hint:'秘伝忍術を持つ一族以外は、秘伝習得イベントと同じ時期に属性忍術を選べます。',kind:'jutsuLearn'};
