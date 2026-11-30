@@ -17,7 +17,16 @@ function beginBattleTest(){
  testConfig={enemyCount:Number($('testEnemyCount').value),enemyPower:$('testEnemyPower').value};
  battleTestMode=true;
  $('testBattleResult').textContent='';
- startBattle('テスト戦闘');
+ try{
+  startBattle('テスト戦闘');
+ }catch(error){
+  battle=null;battleTestMode=false;
+  p=battleTestOriginal.p;logs=battleTestOriginal.logs;current=battleTestOriginal.current;autoEnabled=battleTestOriginal.autoEnabled;battleTestOriginal=null;
+  $('battleScreen').classList.add('hidden');
+  showScreen('battleTestScreen');
+  $('testBattleResult').textContent='戦闘開始エラー：'+(error&&error.message?error.message:String(error))+'。この表示を教えてください。';
+  console.error(error);
+ }
 }
 function finishBattleTest(ok,msg){
  battle=null;
