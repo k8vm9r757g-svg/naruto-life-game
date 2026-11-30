@@ -1,4 +1,4 @@
-function showScreen(id){['homeScreen','menuScreen','nameScreen','gameScreen','battleScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function showScreen(id){['homeScreen','menuScreen','nameScreen','gameScreen','battleScreen','battleTestScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function surnameFor(clan){const m={'うちは一族':'うちは','日向一族':'日向','奈良一族':'奈良','山中一族':'山中','秋道一族':'秋道','犬塚一族':'犬塚','油女一族':'油女','猿飛一族':'猿飛'};return m[clan]||pick(['春野','伊達','月見','風間','森野','白石']);}
 function prepareBirth(){pendingGender='ランダム';$('genderSelect').value='ランダム';pendingClan=pick(['一般家庭','うちは一族','日向一族','奈良一族','山中一族','秋道一族','犬塚一族','油女一族','猿飛一族']);pendingSurname=surnameFor(pendingClan);$('givenName').value='';showScreen('nameScreen');}
 function getRecords(){try{return JSON.parse(localStorage.getItem('shinobiLifeRecords')||'[]')}catch(e){return[]}}
