@@ -176,7 +176,8 @@ $('toNaming').onclick=prepareBirth;
 $('backMenu').onclick=()=>showScreen('menuScreen');
 $('recordsButton').onclick=showRecords;
 $('confirmName').onclick=()=>{const g=$('givenName').value.trim();if(!g){$('givenName').focus();return;}playerName=pendingSurname+g;pendingGender=$('genderSelect').value==='ランダム'?pick(['男性','女性']):$('genderSelect').value;clearTimeout(autoTimer);autoEnabled=true;newLife();updatePlaybackUI();};
-window.choose=choose;window.battleAct=battleAct;window.battleBack=battleBack;window.battleJutsu=battleJutsu;\n$("battleTestQuick").onclick=()=>{p={testMode:true,name:"テスト忍",age:20,rank:"上忍",life:true,stats:{健康:90,チャクラ:90,忍術:90,体術:90,知力:50,精神:50,人間関係:50,財産:50},affinities:["火","風","雷","土","水"],learned:Object.keys(jutsuInfo),jutsuCosts:{},sealed:null,missionCount:0,missionSuccess:0,good:0,malice:0,team:{members:[{name:"テスト仲間A",learned:[]},{name:"医療忍者B",learned:["医療忍術"]}],jonin:{name:"テスト担当上忍",support:70},cohesion:75}};startBattle("戦闘テスト");};
+window.choose=choose;window.battleAct=battleAct;window.battleBack=battleBack;window.battleJutsu=battleJutsu;
+$("battleTestQuick").onclick=()=>{p={testMode:true,name:"テスト忍",age:20,rank:"上忍",life:true,stats:{健康:90,チャクラ:90,忍術:90,体術:90,知力:50,精神:50,人間関係:50,財産:50},affinities:["火","風","雷","土","水"],learned:Object.keys(jutsuInfo),jutsuCosts:{},sealed:null,missionCount:0,missionSuccess:0,good:0,malice:0,team:{members:[{name:"テスト仲間A",learned:[]},{name:"医療忍者B",learned:["医療忍術"]}],jonin:{name:"テスト担当上忍",support:70},cohesion:75}};startBattle("戦闘テスト");};
 
 // Delegated handlers: controls survive redraws and work reliably on mobile browsers.
 
