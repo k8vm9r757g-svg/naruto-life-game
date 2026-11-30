@@ -2,15 +2,16 @@ function bp(v,m){return Math.max(0,Math.min(100,Math.round(v/Math.max(1,m)*100))
 function blog(t){battle.logs.unshift('<div class=\'entry\'>'+t+'</div>');}
 function startBattle(type){
  const party=!!p.team;
- const count=party?rnd(2,5):rnd(1,3);
+ const count=battleTestMode?testConfig.enemyCount:(party?rnd(2,5):rnd(1,3));
  const namedEligible=['中忍','上忍','特別上忍'].includes(p.rank);
  const namedPool=['桃地再不斬','白','干柿鬼鮫','デイダラ','サソリ','飛段','角都','大蛇丸'];
  const makeEnemy=()=>{
   const named=namedEligible&&Math.random()<.10;
-  const base=named?rnd(165,220):rnd(55,85);
+  const power=battleTestMode?testConfig.enemyPower:'normal';
+  const base=named?rnd(165,220):power==='weak'?rnd(25,40):power==='strong'?rnd(95,125):power==='boss'?rnd(190,240):rnd(55,85);
   const first=pick(names),attrs=[first];
   if(Math.random()<.5)attrs.push(pick(names.filter(n=>n!==first)));
-  return {name:named?pick(namedPool):pick(['敵忍者','追跡忍','傭兵忍','抜け忍']),named,nameRevealed:named,village:pick(['砂隠れ','霧隠れ','岩隠れ','雲隠れ','音隠れ','木ノ葉隠れ']),villageRevealed:Math.random()<.30,hp:base,max:base,attrs,seen:[],hpRevealed:false,weak:0,damage:named?rnd(18,25):rnd(6,11)};
+  return {name:named?pick(namedPool):pick(['敵忍者','追跡忍','傭兵忍','抜け忍']),named,nameRevealed:named,village:pick(['砂隠れ','霧隠れ','岩隠れ','雲隠れ','音隠れ','木ノ葉隠れ']),villageRevealed:Math.random()<.30,hp:base,max:base,attrs,seen:[],hpRevealed:false,weak:0,damage:named?rnd(18,25):power==='weak'?rnd(3,6):power==='strong'?rnd(12,18):power==='boss'?rnd(24,32):rnd(6,11)};
  };
  const allies=(p.team?.members||[]).map(m=>({name:m.name,hp:65,max:65,c:45,mc:45,med:m.learned?.includes('医療忍術'),damage:6}));
  if(p.team?.jonin)allies.push({name:p.team.jonin.name+'（教官）',hp:110,max:110,c:80,mc:80,med:false,damage:Math.max(10,Math.round(p.team.jonin.support/5))});
@@ -100,10 +101,11 @@ function enemyTurn(){
  }
  if(b.protectionTurns>0){b.protectionTurns--;if(b.protectionTurns===0)b.protection=0;}
  if(b.player.hp<=0){
+  if(battleTestMode){finishBattleTest(false,'体力が0になり、戦闘不能。');return;}
   if(p.sealed&&!p.sealed.revealed){b.player.hp=Math.round(b.player.max*.5);endBattle(false,'封印生物の力で回復したが任務失敗。');}
   else{p.life=false;saveResult();battle=null;$('battleScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');current={title:'ゲームオーバー',desc:'体力が0になった。忍としての人生はここで終わった。',options:[]};log('戦闘不能。ゲームオーバー。');render();}
   return;
  }
  drawBattle();
 }
-function endBattle(ok,msg){let type=battle.mission;battle=null;finishMission(type,ok,msg);render();}
+function endBattle(ok,msg){let type=battle.mission;battle=null;if(battleTestMode){finishBattleTest(ok,msg);return;}finishMission(type,ok,msg);render();}
