@@ -6,6 +6,7 @@ function setupBattleTest(){
  showScreen('battleTestScreen');
 }
 function beginBattleTest(){
+ clearTimeout(autoTimer);
  const n=id=>Math.max(0,Math.min(99,Number($(id).value)||0));
  const selected=[...document.querySelectorAll('.testJutsu:checked')].map(x=>x.value);
  battleTestOriginal={p,logs,current,autoEnabled};
@@ -19,6 +20,7 @@ function beginBattleTest(){
  startBattle('テスト戦闘');
 }
 function finishBattleTest(ok,msg){
+ battle=null;
  battleTestMode=false;
  const old=battleTestOriginal;
  p=old.p;logs=old.logs;current=old.current;autoEnabled=old.autoEnabled;battleTestOriginal=null;
