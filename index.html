@@ -62,7 +62,7 @@ function startBattle(type){
  blog('敵忍者'+count+'名が現れた。'+(party?'担当教官を含む班で迎え撃つ。':'単独で敵に対峙する。'));
  drawBattle();
 }
-function finishMission(type,ok,msg){if(p?.testMode){battle=null;$("battleScreen").classList.add("hidden");$("gameScreen").classList.add("hidden");$("menuScreen").classList.remove("hidden");alert("戦闘テスト終了："+(ok?"勝利":"敗北")+"。"+msg;return;}if(ok)p.missionSuccess++;log(type+'：'+(ok?'任務成功':'任務失敗')+'。'+msg);current={title:p.age+'歳・'+type+'結果',desc:msg,options:[['確認する','','結果を確認して人生に戻る。']],hint:ok?'任務成功':'任務失敗',kind:'missionResult'};$('battleScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');renderEvent();if(ok&&type.includes('長期任務')){buildJutsuEvent('長期任務成功（確定）');}else if(ok&&!['上忍','特別上忍'].includes(p.rank)&&Math.random()<.10){buildJutsuEvent('任務成功（10%）');}}
+function finishMission(type,ok,msg){if(p?.testMode){battle=null;$("battleScreen").classList.add("hidden");$("gameScreen").classList.add("hidden");$("menuScreen").classList.remove("hidden");alert("戦闘テスト終了："+(ok?"勝利":"敗北")+"。"+msg);return;}if(ok)p.missionSuccess++;log(type+'：'+(ok?'任務成功':'任務失敗')+'。'+msg);current={title:p.age+'歳・'+type+'結果',desc:msg,options:[['確認する','','結果を確認して人生に戻る。']],hint:ok?'任務成功':'任務失敗',kind:'missionResult'};$('battleScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');renderEvent();if(ok&&type.includes('長期任務')){buildJutsuEvent('長期任務成功（確定）');}else if(ok&&!['上忍','特別上忍'].includes(p.rank)&&Math.random()<.10){buildJutsuEvent('任務成功（10%）');}}
 function firstEnemy(){return battle?.enemies.find(e=>e.hp>0);}
 function drawBattle(){
  if(!battle)return;let b=battle;
