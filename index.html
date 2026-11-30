@@ -167,5 +167,8 @@ $('backMenu').onclick=()=>showScreen('menuScreen');
 $('recordsButton').onclick=showRecords;
 $('confirmName').onclick=()=>{const g=$('givenName').value.trim();if(!g){$('givenName').focus();return;}playerName=pendingSurname+g;pendingGender=$('genderSelect').value==='ランダム'?pick(['男性','女性']):$('genderSelect').value;clearTimeout(autoTimer);autoEnabled=true;newLife();updatePlaybackUI();};
 window.choose=choose;window.battleAct=battleAct;window.battleBack=battleBack;window.battleJutsu=battleJutsu;
-\n// Delegated handlers: controls survive redraws and work reliably on mobile browsers.\ndocument.addEventListener('click',function(ev){const el=ev.target.closest('#battleActionChoices [data-battle-action],#battleActionChoices [data-battle-back]');if(!el)return;ev.preventDefault();if(el.hasAttribute('data-battle-back')){window.battleBack();return;}const action=Number(el.getAttribute('data-battle-action'));if(Number.isInteger(action))window.battleAct(action);});\n</script></body></html>
+
+// Delegated handlers: controls survive redraws and work reliably on mobile browsers.
+document.addEventListener('click',function(ev){const el=ev.target.closest('#battleActionChoices [data-battle-action],#battleActionChoices [data-battle-back]');if(!el)return;ev.preventDefault();if(el.hasAttribute('data-battle-back')){window.battleBack();return;}const action=Number(el.getAttribute('data-battle-action'));if(Number.isInteger(action))window.battleAct(action);});
+</script></body></html>
 <!-- GitHub Pages deployment refresh -->
