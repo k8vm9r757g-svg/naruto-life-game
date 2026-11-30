@@ -16,7 +16,7 @@ function startBattle(type){
  const allies=(p.team?.members||[]).map(m=>({name:m.name,hp:65,max:65,c:45,mc:45,med:m.learned?.includes('医療忍術'),damage:6}));
  if(p.team?.jonin)allies.push({name:p.team.jonin.name+'（教官）',hp:110,max:110,c:80,mc:80,med:false,damage:Math.max(10,Math.round(p.team.jonin.support/5))});
  battle={mission:type,player:{name:p.name,hp:p.stats.健康*2,max:p.stats.健康*2,c:p.stats.チャクラ*2,mc:p.stats.チャクラ*2},enemies:Array.from({length:count},makeEnemy),allies,logs:[],menu:0,guard:false,turn:0,protection:0,protectionTurns:0};
- $('gameScreen').classList.add('hidden');$('battleScreen').classList.remove('hidden');
+ $('gameScreen').classList.add('hidden');if(battleTestMode)$('battleTestScreen').classList.add('hidden');$('battleScreen').classList.remove('hidden');
  blog('敵忍者'+count+'名が現れた。'+(party?'担当教官を含む班で迎え撃つ。':'単独で敵に対峙する。'));
  drawBattle();
 }
