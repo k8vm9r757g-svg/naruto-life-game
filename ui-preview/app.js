@@ -1,4 +1,4 @@
-const stats=[["チャクラ",80],["忍術",70],["体術",65],["知力",60],["精神",55],["人間関係",46],["健康",75]];
+const stats=[["チャクラ",80],["忍術",70],["体術",65],["知力",60],["人間関係",46],["健康",75]];
 const statHost=document.querySelector("#stats");
 function renderStats(){statHost.innerHTML=stats.map(([k,v])=>'<div class="stat"><label>'+k+'</label><b>'+v+'</b></div>').join("");}
 renderStats();
@@ -9,7 +9,7 @@ document.querySelector("#minimize").addEventListener("click",minimizeEvent);
 pending.addEventListener("click",restoreEvent);
 const choices=[
  {changes:{忍術:3},text:"扉を開けて入る",log:"祖母の家の鍵のかかった部屋へ入った。"},
- {changes:{精神:2,人間関係:3},text:"鍵を大人に届ける",log:"見つけた鍵を大人に届けた。"},
+ {changes:{人間関係:3},text:"鍵を大人に届ける",log:"見つけた鍵を大人に届けた。"},
  {changes:{},text:"何もせず立ち去る",log:"鍵のかかった部屋を後にした。"}
 ];
 document.querySelectorAll(".choice").forEach(btn=>btn.addEventListener("click",()=>{
