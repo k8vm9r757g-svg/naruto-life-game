@@ -25,3 +25,6 @@ main{max-width:900px;margin:0 auto;padding:14px 18px 110px}.sectionTitle{color:v
 main{padding-bottom:190px}
 .pending{bottom:82px}
 @media(max-width:520px){main{padding-bottom:210px}.pending{bottom:78px}}
+
+/* Explicit scroll room beneath the status content for the fixed pending-event dock */
+#statusPanel::after{content:"";display:block;height:170px;flex:none}
