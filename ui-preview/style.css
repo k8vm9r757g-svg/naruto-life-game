@@ -20,3 +20,8 @@ main{max-width:900px;margin:0 auto;padding:14px 18px 110px}.sectionTitle{color:v
 .statTrack{height:12px;border:1px solid #3a3d49;border-radius:7px;background:#1a1d27;overflow:hidden}
 .statFill{height:100%;border-radius:6px;background:linear-gradient(90deg,#8c7046,#d5b779);transition:width .3s ease}
 .statScale{display:flex;justify-content:space-between;color:#777987;font-size:11px;margin-top:3px}
+
+/* Keep room for the collapsed-event dock when scrolling to the bottom */
+main{padding-bottom:190px}
+.pending{bottom:82px}
+@media(max-width:520px){main{padding-bottom:210px}.pending{bottom:78px}}
