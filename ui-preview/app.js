@@ -14,7 +14,7 @@ const choices=[
 ];
 document.querySelectorAll(".choice").forEach(btn=>btn.addEventListener("click",()=>{
  const item=choices[Number(btn.dataset.choice)];
- item.changes && stats.forEach(s=>{s[1]+=(item.changes[s[0]]||0)});
+ stats.forEach(s=>{s[1]+=(item.changes[s[0]]||0)});
  renderStats();
  const record=document.createElement("article");record.className="record";
  const changeText=Object.entries(item.changes).map(([k,v])=>k+" "+(v>0?"+":"")+v).join(" / ")||"能力変化なし";
@@ -25,5 +25,13 @@ document.querySelectorAll(".choice").forEach(btn=>btn.addEventListener("click",(
 }));
 const recordsTab=document.querySelector("#recordsTab"),statusTab=document.querySelector("#statusTab"),statusPanel=document.querySelector("#statusPanel");
 function showRecords(){recordsTab.classList.add("selected");statusTab.classList.remove("selected");statusPanel.classList.add("hidden");document.querySelector(".records").classList.remove("hidden");}
-function showStatus(){statusTab.classList.add("selected");recordsTab.classList.remove("selected");document.querySelector(".records").classList.add("hidden");statusPanel.classList.remove("hidden");document.querySelector("#statusDetails").innerHTML='<div class="statusGrid">'+stats.map(([k,v])=>'<div class="statusItem"><div style="color:var(--muted);font-size:13px">'+k+'</div><strong style="font-size:22px">'+v+'</strong></div>').join('')+'<div class="statusItem"><div style="color:var(--muted);font-size:13px">年齢</div><strong>4歳</strong></div><div class="statusItem"><div style="color:var(--muted);font-size:13px">階級</div><strong>下忍</strong></div><div class="statusItem"><div style="color:var(--muted);font-size:13px">一族</div><strong>うずまき一族</strong></div></div>';}
+function showStatus(){
+ statusTab.classList.add("selected");recordsTab.classList.remove("selected");
+ document.querySelector(".records").classList.add("hidden");statusPanel.classList.remove("hidden");
+ const statRows=stats.map(([k,v])=>{
+  const clamped=Math.max(0,Math.min(99,v)),percent=clamped/99*100;
+  return '<div class="statusItem statBarItem"><div class="statBarHeader"><label>'+k+'</label><strong>'+v+' / 99</strong></div><div class="statTrack" role="img" aria-label="'+k+' '+v+' out of 99"><div class="statFill" style="width:'+percent+'%"></div></div><div class="statScale"><span>0</span><span>99</span></div></div>';
+ }).join("");
+ document.querySelector("#statusDetails").innerHTML='<div class="statusGrid">'+statRows+'</div><div class="statusGrid" style="margin-top:12px"><div class="statusItem"><div style="color:var(--muted);font-size:13px">年齢</div><strong>4歳</strong></div><div class="statusItem"><div style="color:var(--muted);font-size:13px">階級</div><strong>下忍</strong></div><div class="statusItem"><div style="color:var(--muted);font-size:13px">一族</div><strong>うずまき一族</strong></div></div>';
+}
 recordsTab.addEventListener("click",showRecords);statusTab.addEventListener("click",showStatus);
