@@ -1,4 +1,4 @@
-const stats=[["チャクラ",80],["忍術",70],["体術",65],["知力",60],["人間関係",46],["健康",75]];
+const stats=[["健康",75],["チャクラ",80],["人間関係",46],["忍術",70],["体術",65],["知力",60]];
 const statHost=document.querySelector("#stats");
 function renderStats(){statHost.innerHTML=stats.map(([k,v])=>'<div class="stat"><label>'+k+'</label><b>'+v+'</b></div>').join("");}
 renderStats();
