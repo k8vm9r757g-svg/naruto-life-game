@@ -111,7 +111,7 @@ const partyAtStart=[...(playerAlive?[b.player]:[]),...alliesAtStart],action=b.pe
 let playerAttack=null,playerHeal=null,playerDefense=null;
 if(action.type==='charge'){const old=b.player.c;b.player.c=Math.min(b.player.mc,b.player.c+15);b.guard=true;blog('チャクラを'+(b.player.c-old)+'回復。次の被ダメージ増加。');}
 else if(action.type==='attack'||action.type==='tool'){b.player.c-=action.cost;if(action.type==='tool')p.wealth--;playerAttack=action;}
-else if(action.type==='jutsu'){b.player.c-=action.cost;if(action.j.includes('医療'))playerHeal=action;else if(action.info.guardTurns&&!action.info.mult)playerDefense=action;else playerAttack=action;if(action.info.guardTurns&&action.info.mult)playerDefense=action;}
+else if(action.type==='jutsu'){b.player.c-=action.cost;if(action.j.includes('医療'))playerHeal=action;else if(action.j.includes('消壊蟲'))playerAttack=action;else if(action.info.guardTurns&&!action.info.mult)playerDefense=action;else playerAttack=action;if(action.info.guardTurns&&action.info.mult)playerDefense=action;}
 /* 1. Healing phase */
 const heals=[];
 if(playerAlive&&playerHeal)heals.push({target:b.player,amount:25,label:'医療忍術'});
@@ -124,12 +124,12 @@ if(playerDefense){const info=playerDefense.info;b.protection=info.guard||.4;b.pr
 const damageByTarget=new Map(),addDamage=(target,amount,label)=>{if(!target||amount<=0)return;damageByTarget.set(target,(damageByTarget.get(target)||0)+amount);blog(label+'：'+amount+'ダメージ。');};
 const attackTargets=[...enemiesAtStart];
 if(playerAlive&&playerAttack&&playerAttack.target&&attackTargets.includes(playerAttack.target)){
-const act=playerAttack;if(act.type==='jutsu'){const info=act.info,base=p.stats.忍術*.9+8,multi=attackTargets.length>1;addDamage(act.target,Math.round(base*(multi&&info.multiAll?info.area:info.mult||1)),act.j);if(info.area&&multi)attackTargets.filter(e=>e!==act.target).forEach(e=>addDamage(e,Math.round(base*info.area),act.j+'の範囲攻撃'));if(act.j.includes('消壊蟲'))attackTargets.forEach(e=>e.weak=2);}else addDamage(act.target,act.damage,act.label);
+const act=playerAttack;if(act.type==='jutsu'&&act.j.includes('消壊蟲')){attackTargets.forEach(e=>e.weak=2);blog('消壊蟲で敵全体の能力を低下。');}else if(act.type==='jutsu'){const info=act.info,base=p.stats.忍術*.9+8,multi=attackTargets.length>1;addDamage(act.target,Math.round(base*(multi&&info.multiAll?info.area:info.mult||1)),act.j);if(info.area&&multi)attackTargets.filter(e=>e!==act.target).forEach(e=>addDamage(e,Math.round(base*info.area),act.j+'の範囲攻撃'));}else addDamage(act.target,act.damage,act.label);
 }
 for(const ally of alliesAtStart){if(ally.med&&heals.some(h=>h.label===ally.name+'の医療忍術'))continue;const target=attackTargets[0];if(!target)continue;if(ally.c/ally.mc>.3||ally.hp/ally.max<.2){if(ally.c>=6){ally.c-=6;addDamage(target,10,ally.name+'の忍術攻撃');}else addDamage(target,ally.damage||6,ally.name+'の体術攻撃');}else addDamage(target,ally.damage||6,ally.name+'の攻撃');}
 const enemyAttacks=[];
 for(const enemy of enemiesAtStart){let d;if(Math.random()<.45){d=enemy.named?rnd(22,30):rnd(9,15);blog((enemy.nameRevealed?enemy.name:'敵忍')+'が忍術を使用。');}else{d=enemy.named?rnd(18,25):rnd(6,11);blog((enemy.nameRevealed?enemy.name:'敵忍')+'が体術で攻撃。');}if(enemy.weak>0){d=Math.max(3,d-4);enemy.weak--;}const targets=partyAtStart.filter(x=>x.hp>0);if(targets.length)enemyAttacks.push({target:pick(targets),damage:d});}
-enemyAttacks.forEach(hit=>{let d=hit.damage;if(b.guard)d=Math.round(d*1.5);if(b.protectionTurns>0)d=Math.round(d*(1-b.protection));addDamage(hit.target,d,(hit.target.name||p.name)+'への敵の攻撃');});
+let guardAvailable=b.guard;enemyAttacks.forEach(hit=>{let d=hit.damage;if(guardAvailable){d=Math.round(d*1.5);guardAvailable=false;}if(b.protectionTurns>0)d=Math.round(d*(1-b.protection));addDamage(hit.target,d,(hit.target.name||p.name)+'への敵の攻撃');});
 damageByTarget.forEach((amount,target)=>{target.hp-=amount;});b.guard=false;
 if(b.protectionTurns>0){b.protectionTurns--;if(b.protectionTurns===0)b.protection=0;}
 /* 4. Victory/defeat check after all phases */
