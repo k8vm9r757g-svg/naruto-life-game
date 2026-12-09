@@ -154,19 +154,6 @@ function revealEnemyInfo(){
  if(x.kind==='name'){x.e.nameRevealed=true;blog('敵'+(x.i+1)+'の名前が判明した。');}
  if(x.kind==='attr'){x.e.seen.push(x.value);blog('敵'+(x.i+1)+'の使用属性「'+x.value+'」が判明した。');}
 }
-function playerTurnEnd(){
- let b=battle;if(!b)return;
- if(b.enemies.every(e=>e.hp<=0)){endBattle(true,'敵部隊を撃破し、任務成功。');return;}
- for(let a of b.allies){
-  if(a.hp<=0)continue;
-  let low=[b.player,...b.allies].filter(x=>x.hp>0).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];
-  if(a.med&&low&&low.hp/low.max<.5){low.hp=Math.min(low.max,low.hp+24);a.c=Math.max(0,a.c-8);blog(a.name+'が医療忍術で'+(low.name||p.name)+'を回復。');continue;}
-  if(a.c/a.mc>.3||a.hp/a.max<.2){if(a.c>=6){a.c-=6;let e=firstEnemy();if(e){e.hp-=10;blog(a.name+'が忍術攻撃。');}}else{let e=firstEnemy();if(e){e.hp-=a.damage||6;blog(a.name+'が体術攻撃。');}}}
-  else{let e=firstEnemy();if(e){e.hp-=a.damage||6;blog(a.name+'が攻撃。');}}
- }
- if(b.enemies.every(e=>e.hp<=0)){endBattle(true,'味方と連携して敵部隊を撃破。');return;}
- b.turn++;revealEnemyInfo();enemyTurn();
-}
 function endBattle(ok,msg){let type=battle.mission;battle=null;finishMission(type,ok,msg);render();}
 function revealSeal(){p.sealed.revealed=true;log('チャクラが枯渇しかけた瞬間、身体の奥から未知の力が流れ込んだ。封印生物の存在が判明！'+(p.hiddenFive?'属性はまだ不明。':'属性：'+p.sealed.attrs.join('・')));}
 function applyEffects(str){str.split(';').forEach(x=>{let m=x.trim().match(/^([^ +]+)\s*([+-])\s*(\d+)$/);if(!m)return;let key=m[1],n=+m[3]*(m[2]==='+'?1:-1);if(key in p.stats)p.stats[key]=Math.max(0,Math.min(99,p.stats[key]+n));if(key==='財産')p.wealth=Math.max(0,Math.min(99,(p.wealth||0)+n));if(key==='善性')p.good=Math.max(0,p.good+n);if(key==='悪性度')p.malice=Math.max(0,p.malice+n);if(key==='任務成功'){p.missionSuccess+=n;}});}
