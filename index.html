@@ -167,24 +167,6 @@ function playerTurnEnd(){
  if(b.enemies.every(e=>e.hp<=0)){endBattle(true,'味方と連携して敵部隊を撃破。');return;}
  b.turn++;revealEnemyInfo();enemyTurn();
 }
-function enemyTurn(){
- let b=battle;if(!b)return;
- for(const e of b.enemies.filter(x=>x.hp>0)){
-  let d;if(Math.random()<.45){let attr=pick(e.attrs);d=e.named?rnd(22,30):rnd(9,15);blog((e.nameRevealed?e.name:'敵忍')+'が忍術を使用。');}
-  else{d=e.named?rnd(18,25):rnd(6,11);blog((e.nameRevealed?e.name:'敵忍')+'が体術で攻撃。');}
-  if(e.weak>0){d=Math.max(3,d-4);e.weak--;}
-  if(b.guard){d=Math.round(d*1.5);b.guard=false;}if(b.protectionTurns>0)d=Math.round(d*(1-b.protection));
-  const targets=[b.player,...b.allies.filter(a=>a.hp>0)];const t=pick(targets);t.hp-=d;blog((t.name||p.name)+'が'+d+'ダメージ。');
-  if(b.player.hp<=0)break;
- }
- if(b.protectionTurns>0){b.protectionTurns--;if(b.protectionTurns===0)b.protection=0;}
- if(b.player.hp<=0){
-  if(p.sealed&&!p.sealed.revealed){b.player.hp=Math.round(b.player.max*.5);endBattle(false,'封印生物の力で回復したが任務失敗。');}
-  else{p.life=false;saveResult();battle=null;$('battleScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');current={title:'ゲームオーバー',desc:'体力が0になった。忍としての人生はここで終わった。',options:[]};log('戦闘不能。ゲームオーバー。');render();}
-  return;
- }
- drawBattle();
-}
 function endBattle(ok,msg){let type=battle.mission;battle=null;finishMission(type,ok,msg);render();}
 function revealSeal(){p.sealed.revealed=true;log('チャクラが枯渇しかけた瞬間、身体の奥から未知の力が流れ込んだ。封印生物の存在が判明！'+(p.hiddenFive?'属性はまだ不明。':'属性：'+p.sealed.attrs.join('・')));}
 function applyEffects(str){str.split(';').forEach(x=>{let m=x.trim().match(/^([^ +]+)\s*([+-])\s*(\d+)$/);if(!m)return;let key=m[1],n=+m[3]*(m[2]==='+'?1:-1);if(key in p.stats)p.stats[key]=Math.max(0,Math.min(99,p.stats[key]+n));if(key==='財産')p.wealth=Math.max(0,Math.min(99,(p.wealth||0)+n));if(key==='善性')p.good=Math.max(0,p.good+n);if(key==='悪性度')p.malice=Math.max(0,p.malice+n);if(key==='任務成功'){p.missionSuccess+=n;}});}
