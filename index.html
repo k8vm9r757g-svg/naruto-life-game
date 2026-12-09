@@ -91,16 +91,52 @@ function drawBattle(){
 }
 function jcost(j){const base=jutsuInfo[j]?.cost||(/遁|牙通牙/.test(j)?10:7);return Math.max(1,Math.round((p.jutsuCosts?.[j]||base)));}function battleBack(){battle.menu=0;drawBattle();}
 function battleAct(i){
- let b=battle,target=firstEnemy();if(!target)return;
- if(i===1){b.menu=1;drawBattle();return;}
- if(i===0){if(b.player.c<3){blog('チャクラ不足');drawBattle();return;}b.player.c-=3;let d=Math.max(5,p.stats.忍術*.45+p.stats.体術*.65+5);target.hp-=d;blog('正面から攻撃し、敵に'+Math.round(d)+'ダメージ。');}
- if(i===2){let old=b.player.c;b.player.c=Math.min(b.player.mc,b.player.c+15);b.guard=true;blog('チャクラを'+(b.player.c-old)+'回復。次の被ダメージ増加。');}
- if(i===3){if(p.wealth<1||b.player.c<2){blog('財産またはチャクラ不足');drawBattle();return;}p.wealth--;b.player.c-=2;target.hp-=12+p.stats.体術;blog('忍具で敵にダメージ。財産1、チャクラ2を消費。');}
- if(i===4){let adv=b.enemies.some(e=>e.hp>0&&e.attrs.some(x=>p.affinities.some(a=>beats(a,x))));if(Math.random()<(adv?.7:.35)){endBattle(true,'敵との交渉に成功し、戦闘を回避した。');return;}blog('説得失敗。敵の攻撃を受けた。');playerTurnEnd();return;}
- if(i===5){if(Math.random()<.8){let ok=Math.random()<(b.mission==='捜索任務'?.6:.3);endBattle(ok,ok?'離脱後に任務を達成した。':'離脱により任務失敗。');return;}blog('離脱失敗。敵の攻撃を受けた。');playerTurnEnd();return;}
- playerTurnEnd();
+let b=battle,target=firstEnemy();if(!target)return;
+if(i===1){b.menu=1;drawBattle();return;}
+if(i===0){if(b.player.c<3){blog('チャクラ不足');drawBattle();return;}b.pendingAction={type:'attack',target,damage:Math.max(5,p.stats.忍術*.45+p.stats.体術*.65+5),cost:3,label:'正面から攻撃'};}
+if(i===2)b.pendingAction={type:'charge'};
+if(i===3){if(p.wealth<1||b.player.c<2){blog('財産またはチャクラ不足');drawBattle();return;}b.pendingAction={type:'tool',target,damage:12+p.stats.体術,cost:2,label:'忍具'};}
+if(i===4){let adv=b.enemies.some(e=>e.hp>0&&e.attrs.some(x=>p.affinities.some(a=>beats(a,x))));if(Math.random()<(adv?.7:.35)){endBattle(true,'敵との交渉に成功し、戦闘を回避した。');return;}blog('説得失敗。敵の攻撃を受ける。');b.pendingAction={type:'wait'};}
+if(i===5){if(Math.random()<.8){let ok=Math.random()<(b.mission==='捜索任務'?.6:.3);endBattle(ok,ok?'離脱後に任務を達成した。':'離脱により任務失敗。');return;}blog('離脱失敗。敵の攻撃を受ける。');b.pendingAction={type:'wait'};}
+if(![0,2,3,4,5].includes(i))return;playerTurnEnd();
 }
-function battleJutsu(i){let b=battle,j=p.learned[i],info=jutsuInfo[j]||{},c=jcost(j),target=firstEnemy();if(b.player.c<c){blog('チャクラ不足');drawBattle();return;}b.player.c-=c;if(j.includes('医療')){b.player.hp=Math.min(b.player.max,b.player.hp+25);blog('医療忍術で体力回復。');}else if(j.includes('消壊蟲')){b.enemies.filter(e=>e.hp>0).forEach(e=>e.weak=2);blog('消壊蟲で敵全体の能力を低下。');}else if(info.guardTurns&&!info.mult){b.protection=info.guard||.4;b.protectionTurns=info.guardTurns;blog(j+'を使用。味方全体の被ダメージを'+Math.round(b.protection*100)+'%軽減（'+b.protectionTurns+'ターン）。');}else if(target){const baseDamage=p.stats.忍術*.9+8,alive=b.enemies.filter(e=>e.hp>0),multi=alive.length>1;const mainMultiplier=multi&&info.multiAll?info.area:info.mult||1;const d=Math.round(baseDamage*mainMultiplier);target.hp-=d;blog(j+'で敵に'+d+'ダメージ。');if(info.area&&multi){const targets=info.multiAll?b.enemies.filter(e=>e.hp>0):b.enemies.filter(e=>e.hp>0&&e!==target);targets.forEach(e=>{if(info.multiAll&&e===target)return;const ad=Math.round(baseDamage*info.area);e.hp-=ad;blog('追加攻撃で敵に'+ad+'ダメージ。');});}if(info.guardTurns){b.protection=info.guard||.2;b.protectionTurns=info.guardTurns;blog('次の'+info.guardTurns+'ターン、味方全体の被ダメージを'+Math.round(info.guard*100)+'%軽減。');}}b.menu=0;playerTurnEnd();}
+function battleJutsu(i){
+let b=battle,j=p.learned[i],info=jutsuInfo[j]||{},cost=jcost(j);if(b.player.c<cost){blog('チャクラ不足');drawBattle();return;}
+b.pendingAction={type:'jutsu',j,info,cost,target:firstEnemy()};b.menu=0;playerTurnEnd();
+}
+function playerTurnEnd(){
+let b=battle;if(!b)return;
+const playerAlive=b.player.hp>0,alliesAtStart=b.allies.filter(a=>a.hp>0),enemiesAtStart=b.enemies.filter(e=>e.hp>0);
+const partyAtStart=[...(playerAlive?[b.player]:[]),...alliesAtStart],action=b.pendingAction||{type:'wait'};b.pendingAction=null;
+let playerAttack=null,playerHeal=null,playerDefense=null;
+if(action.type==='charge'){const old=b.player.c;b.player.c=Math.min(b.player.mc,b.player.c+15);b.guard=true;blog('チャクラを'+(b.player.c-old)+'回復。次の被ダメージ増加。');}
+else if(action.type==='attack'||action.type==='tool'){b.player.c-=action.cost;if(action.type==='tool')p.wealth--;playerAttack=action;}
+else if(action.type==='jutsu'){b.player.c-=action.cost;if(action.j.includes('医療'))playerHeal=action;else if(action.info.guardTurns&&!action.info.mult)playerDefense=action;else playerAttack=action;if(action.info.guardTurns&&action.info.mult)playerDefense=action;}
+/* 1. Healing phase */
+const heals=[];
+if(playerAlive&&playerHeal)heals.push({target:b.player,amount:25,label:'医療忍術'});
+for(const healer of alliesAtStart){if(!healer.med)continue;const low=partyAtStart.filter(x=>x.hp>0).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];if(low&&low.hp/low.max<.5&&healer.c>=8){heals.push({target:low,amount:24,label:healer.name+'の医療忍術'});healer.c-=8;}}
+const healTotals=new Map();heals.forEach(h=>healTotals.set(h.target,(healTotals.get(h.target)||0)+h.amount));
+healTotals.forEach((amount,target)=>{const actual=Math.min(amount,target.max-target.hp);target.hp+=actual;blog((target.name||p.name)+'が'+actual+'回復。');});
+/* 2. Defense phase */
+if(playerDefense){const info=playerDefense.info;b.protection=info.guard||.4;b.protectionTurns=info.guardTurns;blog(playerDefense.j+'を使用。味方全体の被ダメージを'+Math.round(b.protection*100)+'%軽減（'+b.protectionTurns+'ターン）。');}
+/* 3. Attack phase: snapshot actors and targets, then apply accumulated damage simultaneously. */
+const damageByTarget=new Map(),addDamage=(target,amount,label)=>{if(!target||amount<=0)return;damageByTarget.set(target,(damageByTarget.get(target)||0)+amount);blog(label+'：'+amount+'ダメージ。');};
+const attackTargets=[...enemiesAtStart];
+if(playerAlive&&playerAttack&&playerAttack.target&&attackTargets.includes(playerAttack.target)){
+const act=playerAttack;if(act.type==='jutsu'){const info=act.info,base=p.stats.忍術*.9+8,multi=attackTargets.length>1;addDamage(act.target,Math.round(base*(multi&&info.multiAll?info.area:info.mult||1)),act.j);if(info.area&&multi)attackTargets.filter(e=>e!==act.target).forEach(e=>addDamage(e,Math.round(base*info.area),act.j+'の範囲攻撃'));if(act.j.includes('消壊蟲'))attackTargets.forEach(e=>e.weak=2);}else addDamage(act.target,act.damage,act.label);
+}
+for(const ally of alliesAtStart){if(ally.med&&heals.some(h=>h.label===ally.name+'の医療忍術'))continue;const target=attackTargets[0];if(!target)continue;if(ally.c/ally.mc>.3||ally.hp/ally.max<.2){if(ally.c>=6){ally.c-=6;addDamage(target,10,ally.name+'の忍術攻撃');}else addDamage(target,ally.damage||6,ally.name+'の体術攻撃');}else addDamage(target,ally.damage||6,ally.name+'の攻撃');}
+const enemyAttacks=[];
+for(const enemy of enemiesAtStart){let d;if(Math.random()<.45){d=enemy.named?rnd(22,30):rnd(9,15);blog((enemy.nameRevealed?enemy.name:'敵忍')+'が忍術を使用。');}else{d=enemy.named?rnd(18,25):rnd(6,11);blog((enemy.nameRevealed?enemy.name:'敵忍')+'が体術で攻撃。');}if(enemy.weak>0){d=Math.max(3,d-4);enemy.weak--;}const targets=partyAtStart.filter(x=>x.hp>0);if(targets.length)enemyAttacks.push({target:pick(targets),damage:d});}
+enemyAttacks.forEach(hit=>{let d=hit.damage;if(b.guard)d=Math.round(d*1.5);if(b.protectionTurns>0)d=Math.round(d*(1-b.protection));addDamage(hit.target,d,(hit.target.name||p.name)+'への敵の攻撃');});
+damageByTarget.forEach((amount,target)=>{target.hp-=amount;});b.guard=false;
+if(b.protectionTurns>0){b.protectionTurns--;if(b.protectionTurns===0)b.protection=0;}
+/* 4. Victory/defeat check after all phases */
+if(b.enemies.every(e=>e.hp<=0)){endBattle(true,'味方と連携して敵部隊を撃破。');return;}
+if(b.player.hp<=0){if(p.sealed&&!p.sealed.revealed){b.player.hp=Math.round(b.player.max*.5);endBattle(false,'封印生物の力で回復したが任務失敗。');}else{p.life=false;saveResult();battle=null;$('battleScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');current={title:'ゲームオーバー',desc:'体力が0になった。忍としての人生はここで終わった。',options:[]};log('戦闘不能。ゲームオーバー。');render();}return;}
+b.turn++;revealEnemyInfo();drawBattle();
+}
 function beats(a,b){let o=['火','風','雷','土','水'];return (o.indexOf(a)+1)%5===o.indexOf(b);}
 function revealEnemyInfo(){
  const b=battle;if(!b||b.turn<5)return;
