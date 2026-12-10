@@ -57,7 +57,7 @@ function startBattle(type){
  };
  const allies=(p.team?.members||[]).map(m=>({name:m.name,hp:65,max:65,c:45,mc:45,med:m.learned?.includes('医療忍術'),damage:6}));
  if(p.team?.jonin)allies.push({name:p.team.jonin.name+'（教官）',hp:110,max:110,c:80,mc:80,med:false,damage:Math.max(10,Math.round(p.team.jonin.support/5))});
- battle={mission:type,player:{name:p.name,hp:p.stats.健康*2,max:p.stats.健康*2,c:p.stats.チャクラ*2,mc:p.stats.チャクラ*2},enemies:Array.from({length:count},makeEnemy),allies,logs:[],menu:0,guard:false,turn:0,protection:0,protectionTurns:0};
+ battle={mission:type,player:{name:p.name,hp:p.stats.健康*2,max:p.stats.健康*2,c:p.stats.チャクラ*2,mc:p.stats.チャクラ*2},enemies:Array.from({length:count},makeEnemy),allies,logs:[],menu:0,turn:0,protection:0,protectionTurns:0};
  $('gameScreen').classList.add('hidden');$('battleScreen').classList.remove('hidden');
  blog('敵忍者'+count+'名が現れた。'+(party?'担当教官を含む班で迎え撃つ。':'単独で敵に対峙する。'));
  drawBattle();
@@ -94,7 +94,7 @@ function battleAct(i){
 let b=battle,target=firstEnemy();if(!target)return;
 if(i===1){b.menu=1;drawBattle();return;}
 if(i===0){if(b.player.c<3){blog('チャクラ不足');drawBattle();return;}b.pendingAction={type:'attack',target,damage:Math.max(5,p.stats.忍術*.45+p.stats.体術*.65+5),cost:3,label:'正面から攻撃'};}
-if(i===2)b.pendingAction={type:'charge'};
+if(i===2){if(b.player.hp<10){blog('HPが足りない');drawBattle();return;}if(b.player.c>=b.player.mc){blog('チャクラは最大です');drawBattle();return;}b.pendingAction={type:'charge'};}
 if(i===3){if(p.wealth<1||b.player.c<2){blog('財産またはチャクラ不足');drawBattle();return;}b.pendingAction={type:'tool',target,damage:12+p.stats.体術,cost:2,label:'忍具'};}
 if(i===4){let adv=b.enemies.some(e=>e.hp>0&&e.attrs.some(x=>p.affinities.some(a=>beats(a,x))));if(Math.random()<(adv?.7:.35)){endBattle(true,'敵との交渉に成功し、戦闘を回避した。');return;}blog('説得失敗。敵の攻撃を受ける。');b.pendingAction={type:'wait'};}
 if(i===5){if(Math.random()<.8){let ok=Math.random()<(b.mission==='捜索任務'?.6:.3);endBattle(ok,ok?'離脱後に任務を達成した。':'離脱により任務失敗。');return;}blog('離脱失敗。敵の攻撃を受ける。');b.pendingAction={type:'wait'};}
@@ -109,7 +109,7 @@ let b=battle;if(!b)return;
 const playerAlive=b.player.hp>0,alliesAtStart=b.allies.filter(a=>a.hp>0),enemiesAtStart=b.enemies.filter(e=>e.hp>0);
 const partyAtStart=[...(playerAlive?[b.player]:[]),...alliesAtStart],action=b.pendingAction||{type:'wait'};b.pendingAction=null;
 let playerAttack=null,playerHeal=null,playerDefense=null;
-if(action.type==='charge'){const old=b.player.c;b.player.c=Math.min(b.player.mc,b.player.c+15);b.guard=true;blog('チャクラを'+(b.player.c-old)+'回復。次の被ダメージ増加。');}
+if(action.type==='charge'){b.player.hp-=10;const old=b.player.c;b.player.c=Math.min(b.player.mc,b.player.c+15);blog('HPを10消費し、チャクラを'+(b.player.c-old)+'回復。');}
 else if(action.type==='attack'||action.type==='tool'){b.player.c-=action.cost;if(action.type==='tool')p.wealth--;playerAttack=action;}
 else if(action.type==='jutsu'){b.player.c-=action.cost;if(action.j.includes('医療'))playerHeal=action;else if(action.j.includes('消壊蟲'))playerAttack=action;else if(action.info.guardTurns&&!action.info.mult)playerDefense=action;else playerAttack=action;if(action.info.guardTurns&&action.info.mult)playerDefense=action;}
 /* 1. Healing phase */
@@ -129,8 +129,8 @@ const act=playerAttack;if(act.type==='jutsu'&&act.j.includes('消壊蟲')){attac
 for(const ally of alliesAtStart){if(ally.med&&heals.some(h=>h.label===ally.name+'の医療忍術'))continue;const target=attackTargets[0];if(!target)continue;if(ally.c/ally.mc>.3||ally.hp/ally.max<.2){if(ally.c>=6){ally.c-=6;addDamage(target,10,ally.name+'の忍術攻撃');}else addDamage(target,ally.damage||6,ally.name+'の体術攻撃');}else addDamage(target,ally.damage||6,ally.name+'の攻撃');}
 const enemyAttacks=[];
 for(const enemy of enemiesAtStart){let d;if(Math.random()<.45){d=enemy.named?rnd(22,30):rnd(9,15);blog((enemy.nameRevealed?enemy.name:'敵忍')+'が忍術を使用。');}else{d=enemy.named?rnd(18,25):rnd(6,11);blog((enemy.nameRevealed?enemy.name:'敵忍')+'が体術で攻撃。');}if(enemy.weak>0){d=Math.max(3,d-4);enemy.weak--;}const targets=partyAtStart.filter(x=>x.hp>0);if(targets.length)enemyAttacks.push({target:pick(targets),damage:d});}
-let guardAvailable=b.guard;enemyAttacks.forEach(hit=>{let d=hit.damage;if(guardAvailable){d=Math.round(d*1.5);guardAvailable=false;}if(b.protectionTurns>0)d=Math.round(d*(1-b.protection));addDamage(hit.target,d,(hit.target.name||p.name)+'への敵の攻撃');});
-damageByTarget.forEach((amount,target)=>{target.hp-=amount;});b.guard=false;
+enemyAttacks.forEach(hit=>{let d=hit.damage;if(b.protectionTurns>0)d=Math.round(d*(1-b.protection));addDamage(hit.target,d,(hit.target.name||p.name)+'への敵の攻撃');});
+damageByTarget.forEach((amount,target)=>{target.hp-=amount;});
 if(b.protectionTurns>0){b.protectionTurns--;if(b.protectionTurns===0)b.protection=0;}
 /* 4. Victory/defeat check after all phases */
 if(b.enemies.every(e=>e.hp<=0)){endBattle(true,'味方と連携して敵部隊を撃破。');return;}
